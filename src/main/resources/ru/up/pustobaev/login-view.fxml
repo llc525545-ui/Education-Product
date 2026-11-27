@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<VBox styleClass="auth-root" xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="ru.up.pustobaev.controller.LoginController" stylesheets="@app.css">
+
+    <HBox styleClass="brand" alignment="CENTER">
+        <StackPane styleClass="brand-logo"><Label text="3D"/></StackPane>
+        <Label text="3D Print Service" styleClass="auth-brand"/>
+    </HBox>
+
+    <VBox styleClass="auth-card">
+        <Label text="С возвращением 👋" styleClass="auth-title"/>
+        <Label text="Войдите, чтобы управлять принтерами и печатью" styleClass="auth-sub" wrapText="true"/>
+
+        <Label text="EMAIL" styleClass="field-label"/>
+        <TextField fx:id="txtLogin" promptText="user@example.com" onAction="#handleLogin"/>
+
+        <Label text="ПАРОЛЬ" styleClass="field-label"/>
+        <PasswordField fx:id="txtPassword" promptText="••••••••" onAction="#handleLogin"/>
+
+        <HBox alignment="CENTER_LEFT" style="-fx-padding: 6 0 2 0;">
+            <CheckBox fx:id="chkRemember" text="Запомнить меня"/>
+        </HBox>
+
+        <Label fx:id="lblError" styleClass="error-text" maxWidth="Infinity"/>
+
+        <Button fx:id="btnLogin" text="Войти" onAction="#handleLogin" defaultButton="true"
+                styleClass="btn-primary" maxWidth="Infinity"/>
+        <HBox alignment="CENTER" spacing="2">
+            <Label text="Нет аккаунта?" styleClass="muted"/>
+            <Button text="Зарегистрироваться" onAction="#openRegisterWindow" styleClass="btn-link"/>
+        </HBox>
+    </VBox>
+    <Label text="После 5 неудачных попыток вход блокируется на 15 минут" styleClass="auth-foot"/>
+</VBox>

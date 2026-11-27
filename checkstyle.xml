@@ -1,0 +1,32 @@
+<?xml version="1.0"?>
+<!DOCTYPE module PUBLIC "-//Checkstyle//DTD Checkstyle Configuration 1.3//EN"
+        "https://checkstyle.org/dtds/configuration_1_3.dtd">
+<!-- Упрощённый набор правил на основе Sun/Google Java Style для учебного проекта -->
+<module name="Checker">
+    <property name="charset" value="UTF-8"/>
+    <module name="FileTabCharacter"/>
+    <module name="LineLength"><property name="max" value="140"/></module>
+    <module name="TreeWalker">
+        <module name="TypeName"/>
+        <module name="MethodName"/>
+        <module name="LocalVariableName"/>
+        <module name="MemberName"/>
+        <module name="ParameterName"/>
+        <module name="ConstantName"/>
+        <module name="AvoidStarImport"/>
+        <module name="UnusedImports"/>
+        <module name="RedundantImport"/>
+        <module name="EmptyBlock"><property name="option" value="TEXT"/></module>
+        <module name="EmptyCatchBlock"/>
+        <module name="NeedBraces"><property name="allowSingleLineStatement" value="true"/></module>
+        <module name="EqualsHashCode"/>
+        <module name="MissingSwitchDefault"/>
+        <module name="SimplifyBooleanExpression"/>
+        <module name="MagicNumber">
+            <property name="ignoreNumbers" value="-1, 0, 1, 2, 3,4,5,6,7,16,36,200,500,1100,680,460, 600, 760,1280,780,380, 100"/>
+            <property name="ignoreFieldDeclaration" value="true"/>
+        </module>
+        <module name="MethodLength"><property name="max" value="80"/></module>
+        <module name="ParameterNumber"><property name="max" value="8"/></module>
+    </module>
+</module>

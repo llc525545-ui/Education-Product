@@ -1,0 +1,24 @@
+# Скопируйте этот файл в config.properties (рядом с pom.xml / с jar-файлом) и укажите свои значения.
+# Подключение к PostgreSQL
+db.url=jdbc:postgresql://localhost:5432/3dprint
+db.user=postgres
+db.password=postgres
+# Тайм-ауты (с) и повторные попытки при временной недоступности БД
+db.connectTimeoutSec=5
+db.socketTimeoutSec=30
+db.retry.attempts=3
+db.retry.delayMs=500
+
+# Почта для кодов подтверждения. Если mail.enabled=false — код показывается в окне (демо-режим)
+mail.enabled=false
+mail.from=
+mail.app-password=
+
+# Встроенный REST API (http://127.0.0.1:8085/api/...)
+api.enabled=true
+api.port=8085
+api.key=change-me-3dprint
+
+# Журнал работы приложения
+log.dir=logs
+log.level=INFO

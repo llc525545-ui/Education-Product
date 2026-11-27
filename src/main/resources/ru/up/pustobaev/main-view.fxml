@@ -1,0 +1,424 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<HBox xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="ru.up.pustobaev.controller.MainController" stylesheets="@app.css">
+
+    <!-- ═══ Боковая навигация администратора ═══ -->
+    <VBox styleClass="sidebar">
+        <HBox styleClass="brand">
+            <StackPane styleClass="brand-logo"><Label text="3D"/></StackPane>
+            <VBox>
+                <Label text="3D Print Service" styleClass="brand-title"/>
+                <Label text="Администрирование" styleClass="brand-sub"/>
+            </VBox>
+        </HBox>
+        <Label text="ОБЗОР" styleClass="nav-caption"/>
+        <Button fx:id="nav0" text="📊   Панель управления" onAction="#navOverview" styleClass="nav-btn" maxWidth="Infinity"/>
+        <Label text="ДАННЫЕ" styleClass="nav-caption"/>
+        <Button fx:id="nav1" text="👤   Пользователи" onAction="#navUsers" styleClass="nav-btn" maxWidth="Infinity"/>
+        <Button fx:id="nav2" text="🛡   Модерация" onAction="#navModeration" styleClass="nav-btn" maxWidth="Infinity"/>
+        <Button fx:id="nav3" text="🗂   3D-модели" onAction="#navModels" styleClass="nav-btn" maxWidth="Infinity"/>
+        <Button fx:id="nav4" text="🖨   Принтеры" onAction="#navPrinters" styleClass="nav-btn" maxWidth="Infinity"/>
+        <Button fx:id="nav5" text="🧵   Материалы" onAction="#navMaterials" styleClass="nav-btn" maxWidth="Infinity"/>
+        <Button fx:id="nav6" text="📋   Задания" onAction="#navJobs" styleClass="nav-btn" maxWidth="Infinity"/>
+        <Label text="НАСТРОЙКИ" styleClass="nav-caption"/>
+        <Button fx:id="nav7" text="🔧   Справочники" onAction="#navDictionaries" styleClass="nav-btn" maxWidth="Infinity"/>
+        <Button fx:id="nav8" text="🔒   Безопасность" onAction="#navSecurity" styleClass="nav-btn" maxWidth="Infinity"/>
+        <Region VBox.vgrow="ALWAYS"/>
+        <HBox styleClass="user-chip">
+            <StackPane styleClass="avatar"><Label text="A"/></StackPane>
+            <VBox HBox.hgrow="ALWAYS">
+                <Label fx:id="lblAdminName" text="Администратор" styleClass="user-name"/>
+                <Label text="Администратор" styleClass="user-role"/>
+            </VBox>
+            <Button text="Выйти" onAction="#handleLogout" styleClass="logout-btn"/>
+        </HBox>
+    </VBox>
+
+    <StackPane fx:id="pages" HBox.hgrow="ALWAYS" styleClass="content">
+
+        <!-- ═══ ПАНЕЛЬ УПРАВЛЕНИЯ ═══ -->
+        <ScrollPane fx:id="pageOverview" fitToWidth="true">
+            <VBox styleClass="page">
+                <HBox styleClass="page-header">
+                    <VBox HBox.hgrow="ALWAYS">
+                        <Label text="Панель управления" styleClass="page-title"/>
+                        <Label text="Сводка по сервису (данные получены через REST API)" styleClass="page-subtitle"/>
+                    </VBox>
+                    <Button text="⟳  Обновить" onAction="#handleRefreshOverview" styleClass="btn-ghost"/>
+                </HBox>
+                <Label fx:id="lblApiStatus" text="REST API: проверка…" styleClass="banner, banner-info" maxWidth="Infinity"/>
+                <FlowPane hgap="16" vgap="16">
+                    <VBox styleClass="stat-card, tone-blue">
+                        <StackPane styleClass="stat-icon"><Label text="👤"/></StackPane>
+                        <Label fx:id="statUsers" text="—" styleClass="stat-value"/>
+                        <Label text="Пользователей" styleClass="stat-label"/>
+                    </VBox>
+                    <VBox styleClass="stat-card, tone-green">
+                        <StackPane styleClass="stat-icon"><Label text="🗂"/></StackPane>
+                        <Label fx:id="statModels" text="—" styleClass="stat-value"/>
+                        <Label text="Моделей в каталоге" styleClass="stat-label"/>
+                    </VBox>
+                    <VBox styleClass="stat-card, tone-orange">
+                        <StackPane styleClass="stat-icon"><Label text="⏳"/></StackPane>
+                        <Label fx:id="statPending" text="—" styleClass="stat-value"/>
+                        <Label text="Ждут модерации" styleClass="stat-label"/>
+                    </VBox>
+                    <VBox styleClass="stat-card, tone-grey">
+                        <StackPane styleClass="stat-icon"><Label text="🖨"/></StackPane>
+                        <Label fx:id="statPrinters" text="—" styleClass="stat-value"/>
+                        <Label fx:id="statPrinting" text="Принтеров" styleClass="stat-label"/>
+                    </VBox>
+                    <VBox styleClass="stat-card, tone-green">
+                        <StackPane styleClass="stat-icon"><Label text="✓"/></StackPane>
+                        <Label fx:id="statJobs" text="—" styleClass="stat-value"/>
+                        <Label fx:id="statCompleted" text="Заданий" styleClass="stat-label"/>
+                    </VBox>
+                    <VBox styleClass="stat-card, tone-orange">
+                        <StackPane styleClass="stat-icon"><Label text="🧵"/></StackPane>
+                        <Label fx:id="statPlastic" text="—" styleClass="stat-value"/>
+                        <Label text="Израсходовано пластика" styleClass="stat-label"/>
+                    </VBox>
+                </FlowPane>
+                <Label text="Последние события безопасности" styleClass="section-title"/>
+                <VBox styleClass="card, table-card" prefHeight="300">
+                    <TableView fx:id="overviewAuditTable" VBox.vgrow="ALWAYS">
+                        <columnResizePolicy><TableView fx:constant="CONSTRAINED_RESIZE_POLICY"/></columnResizePolicy>
+                        <columns>
+                            <TableColumn fx:id="colOvTime" text="ВРЕМЯ" maxWidth="190" minWidth="150"/>
+                            <TableColumn fx:id="colOvAction" text="СОБЫТИЕ" maxWidth="130" minWidth="90"/>
+                            <TableColumn fx:id="colOvDetails" text="ПОДРОБНОСТИ"/>
+                        </columns>
+                        <placeholder><Label text="Событий пока нет"/></placeholder>
+                    </TableView>
+                </VBox>
+            </VBox>
+        </ScrollPane>
+
+        <!-- ═══ ПОЛЬЗОВАТЕЛИ ═══ -->
+        <VBox fx:id="pageUsers" styleClass="page" visible="false">
+            <VBox>
+                <Label text="Пользователи" styleClass="page-title"/>
+                <Label text="Учётные записи, роли и блокировки" styleClass="page-subtitle"/>
+            </VBox>
+            <HBox spacing="18" VBox.vgrow="ALWAYS">
+                <ScrollPane fitToWidth="true" minWidth="300" maxWidth="320" hbarPolicy="NEVER">
+                    <VBox styleClass="card, form-card">
+                        <Label text="Данные пользователя" styleClass="section-title"/>
+                        <Label text="ФИО" styleClass="field-label"/>
+                        <TextField fx:id="txtUserFio" promptText="Иванов Иван Иванович"/>
+                        <Label text="EMAIL" styleClass="field-label"/>
+                        <TextField fx:id="txtUserEmail" promptText="user@mail.ru"/>
+                        <Label text="ТЕЛЕФОН" styleClass="field-label"/>
+                        <TextField fx:id="txtUserPhone" promptText="+7 999 000 00 00"/>
+                        <Label text="РОЛЬ" styleClass="field-label"/>
+                        <ComboBox fx:id="cbUserRole" maxWidth="Infinity"/>
+                        <Label text="ПАРОЛЬ (ДЛЯ НОВОГО)" styleClass="field-label"/>
+                        <PasswordField fx:id="txtUserPassword" promptText="Не менее 6 символов"/>
+                        <Button text="＋  Добавить" onAction="#handleUserAdd" styleClass="btn-primary" maxWidth="Infinity"/>
+                        <HBox spacing="8">
+                            <Button text="Сохранить" onAction="#handleUserUpdate" styleClass="btn-ghost" HBox.hgrow="ALWAYS" maxWidth="Infinity"/>
+                            <Button text="Очистить" onAction="#clearUserFields" styleClass="btn-ghost" HBox.hgrow="ALWAYS" maxWidth="Infinity"/>
+                        </HBox>
+                        <Separator/>
+                        <HBox spacing="8">
+                            <Button text="Заблокировать" onAction="#handleUserBlock" styleClass="btn-danger" HBox.hgrow="ALWAYS" maxWidth="Infinity"/>
+                            <Button text="Разблокировать" onAction="#handleUserUnlock" styleClass="btn-ghost" HBox.hgrow="ALWAYS" maxWidth="Infinity"/>
+                        </HBox>
+                        <Button text="Удалить пользователя" onAction="#handleUserDelete" styleClass="btn-danger" maxWidth="Infinity"/>
+                    </VBox>
+                </ScrollPane>
+                <VBox spacing="12" HBox.hgrow="ALWAYS">
+                    <TextField fx:id="txtUserSearch" promptText="🔍  Поиск по ФИО, Email или телефону…" styleClass="search-field"/>
+                    <VBox styleClass="card, table-card" VBox.vgrow="ALWAYS">
+                        <TableView fx:id="usersTable" VBox.vgrow="ALWAYS">
+                            <columnResizePolicy><TableView fx:constant="CONSTRAINED_RESIZE_POLICY"/></columnResizePolicy>
+                            <columns>
+                                <TableColumn fx:id="colUserId" text="№" maxWidth="60" minWidth="45"/>
+                                <TableColumn fx:id="colUserFio" text="ФИО"/>
+                                <TableColumn fx:id="colUserEmail" text="EMAIL"/>
+                                <TableColumn fx:id="colUserPhone" text="ТЕЛЕФОН"/>
+                                <TableColumn fx:id="colUserRole" text="РОЛЬ"/>
+                                <TableColumn fx:id="colUserState" text="СОСТОЯНИЕ"/>
+                                <TableColumn fx:id="colUserDate" text="РЕГИСТРАЦИЯ"/>
+                            </columns>
+                            <placeholder><Label text="Нет пользователей"/></placeholder>
+                        </TableView>
+                    </VBox>
+                </VBox>
+            </HBox>
+        </VBox>
+
+        <!-- ═══ МОДЕРАЦИЯ ═══ -->
+        <VBox fx:id="pageModeration" styleClass="page" visible="false">
+            <HBox styleClass="page-header">
+                <VBox HBox.hgrow="ALWAYS">
+                    <Label text="Модерация моделей" styleClass="page-title"/>
+                    <Label text="Новые модели пользователей появятся в каталоге после одобрения" styleClass="page-subtitle"/>
+                </VBox>
+                <Button text="3D-просмотр" onAction="#handleViewPendingModel" styleClass="btn-ghost"/>
+                <Button text="✕  Отклонить" onAction="#handleRejectModel" styleClass="btn-danger"/>
+                <Button text="✔  Одобрить" onAction="#handleApproveModel" styleClass="btn-success"/>
+            </HBox>
+            <VBox styleClass="card, table-card" VBox.vgrow="ALWAYS">
+                <TableView fx:id="pendingTable" VBox.vgrow="ALWAYS">
+                    <columnResizePolicy><TableView fx:constant="CONSTRAINED_RESIZE_POLICY"/></columnResizePolicy>
+                    <columns>
+                        <TableColumn fx:id="colPendId" text="№" maxWidth="60" minWidth="45"/>
+                        <TableColumn fx:id="colPendName" text="НАЗВАНИЕ"/>
+                        <TableColumn fx:id="colPendCat" text="КАТЕГОРИЯ"/>
+                        <TableColumn fx:id="colPendWeight" text="ВЕС, Г"/>
+                        <TableColumn fx:id="colPendVol" text="ОБЪЁМ, СМ³"/>
+                        <TableColumn fx:id="colPendAuthor" text="АВТОР"/>
+                    </columns>
+                    <placeholder><Label text="Новых заявок нет 🎉"/></placeholder>
+                </TableView>
+            </VBox>
+        </VBox>
+
+        <!-- ═══ 3D-МОДЕЛИ ═══ -->
+        <VBox fx:id="pageModels" styleClass="page" visible="false">
+            <VBox>
+                <Label text="3D-модели" styleClass="page-title"/>
+                <Label text="Полный каталог, включая модели на модерации" styleClass="page-subtitle"/>
+            </VBox>
+            <HBox spacing="18" VBox.vgrow="ALWAYS">
+                <ScrollPane fitToWidth="true" minWidth="300" maxWidth="320" hbarPolicy="NEVER">
+                    <VBox styleClass="card, form-card">
+                        <Label text="Модель" styleClass="section-title"/>
+                        <Label text="НАЗВАНИЕ" styleClass="field-label"/>
+                        <TextField fx:id="txtModelName" promptText="Шестерня"/>
+                        <HBox spacing="10">
+                            <VBox spacing="4" HBox.hgrow="ALWAYS">
+                                <Label text="ОБЪЁМ, СМ³" styleClass="field-label"/>
+                                <TextField fx:id="txtModelVolume" promptText="12"/>
+                            </VBox>
+                            <VBox spacing="4" HBox.hgrow="ALWAYS">
+                                <Label text="ВЕС, Г" styleClass="field-label"/>
+                                <TextField fx:id="txtModelWeight" promptText="15"/>
+                            </VBox>
+                        </HBox>
+                        <Label text="КАТЕГОРИЯ" styleClass="field-label"/>
+                        <ComboBox fx:id="cbModelCategory" maxWidth="Infinity"/>
+                        <Label text="АВТОР" styleClass="field-label"/>
+                        <ComboBox fx:id="cbModelAuthor" maxWidth="Infinity"/>
+                        <Button text="＋  Добавить (сразу одобрена)" onAction="#handleModelAdd" styleClass="btn-primary" maxWidth="Infinity"/>
+                        <HBox spacing="8">
+                            <Button text="Сохранить" onAction="#handleModelUpdate" styleClass="btn-ghost" HBox.hgrow="ALWAYS" maxWidth="Infinity"/>
+                            <Button text="Удалить" onAction="#handleModelDelete" styleClass="btn-danger" HBox.hgrow="ALWAYS" maxWidth="Infinity"/>
+                        </HBox>
+                    </VBox>
+                </ScrollPane>
+                <VBox spacing="12" HBox.hgrow="ALWAYS">
+                    <TextField fx:id="txtModelSearch" promptText="🔍  Поиск по названию, категории или автору…" styleClass="search-field"/>
+                    <VBox styleClass="card, table-card" VBox.vgrow="ALWAYS">
+                        <TableView fx:id="modelsTable" VBox.vgrow="ALWAYS">
+                            <columnResizePolicy><TableView fx:constant="CONSTRAINED_RESIZE_POLICY"/></columnResizePolicy>
+                            <columns>
+                                <TableColumn fx:id="colModelId" text="№" maxWidth="60" minWidth="45"/>
+                                <TableColumn fx:id="colModelName" text="НАЗВАНИЕ"/>
+                                <TableColumn fx:id="colModelCatName" text="КАТЕГОРИЯ"/>
+                                <TableColumn fx:id="colModelWeight" text="ВЕС, Г"/>
+                                <TableColumn fx:id="colModelVol" text="ОБЪЁМ, СМ³"/>
+                                <TableColumn fx:id="colModelAuthorName" text="АВТОР"/>
+                                <TableColumn fx:id="colModelStatus" text="СТАТУС"/>
+                            </columns>
+                            <placeholder><Label text="Каталог пуст"/></placeholder>
+                        </TableView>
+                    </VBox>
+                </VBox>
+            </HBox>
+        </VBox>
+
+        <!-- ═══ ПРИНТЕРЫ ═══ -->
+        <VBox fx:id="pagePrinters" styleClass="page" visible="false">
+            <VBox>
+                <Label text="Принтеры пользователей" styleClass="page-title"/>
+                <Label text="Весь парк оборудования сервиса" styleClass="page-subtitle"/>
+            </VBox>
+            <HBox spacing="18" VBox.vgrow="ALWAYS">
+                <VBox styleClass="card, form-card">
+                    <Label text="Принтер" styleClass="section-title"/>
+                    <Label text="МОДЕЛЬ ПРИНТЕРА" styleClass="field-label"/>
+                    <ComboBox fx:id="cbPrinterSpec" maxWidth="Infinity"/>
+                    <Label text="ВЛАДЕЛЕЦ" styleClass="field-label"/>
+                    <ComboBox fx:id="cbPrinterOwner" maxWidth="Infinity"/>
+                    <Label text="СТАТУС" styleClass="field-label"/>
+                    <ComboBox fx:id="cbPrinterStatus" maxWidth="Infinity"/>
+                    <Button text="＋  Добавить" onAction="#handlePrinterAdd" styleClass="btn-primary" maxWidth="Infinity"/>
+                    <HBox spacing="8">
+                        <Button text="Сохранить" onAction="#handlePrinterUpdate" styleClass="btn-ghost" HBox.hgrow="ALWAYS" maxWidth="Infinity"/>
+                        <Button text="Удалить" onAction="#handlePrinterDelete" styleClass="btn-danger" HBox.hgrow="ALWAYS" maxWidth="Infinity"/>
+                    </HBox>
+                </VBox>
+                <VBox styleClass="card, table-card" HBox.hgrow="ALWAYS">
+                    <TableView fx:id="printersTable" VBox.vgrow="ALWAYS">
+                        <columnResizePolicy><TableView fx:constant="CONSTRAINED_RESIZE_POLICY"/></columnResizePolicy>
+                        <columns>
+                            <TableColumn fx:id="colPrinterId" text="№" maxWidth="60" minWidth="45"/>
+                            <TableColumn fx:id="colPrinterSpecName" text="МОДЕЛЬ"/>
+                            <TableColumn fx:id="colPrinterOwnerName" text="ВЛАДЕЛЕЦ"/>
+                            <TableColumn fx:id="colPrinterStatus" text="СТАТУС"/>
+                        </columns>
+                        <placeholder><Label text="Принтеров нет"/></placeholder>
+                    </TableView>
+                </VBox>
+            </HBox>
+        </VBox>
+
+        <!-- ═══ МАТЕРИАЛЫ ═══ -->
+        <VBox fx:id="pageMaterials" styleClass="page" visible="false">
+            <VBox>
+                <Label text="Материалы пользователей" styleClass="page-title"/>
+                <Label text="Катушки пластика и остатки" styleClass="page-subtitle"/>
+            </VBox>
+            <HBox spacing="18" VBox.vgrow="ALWAYS">
+                <VBox styleClass="card, form-card">
+                    <Label text="Катушка" styleClass="section-title"/>
+                    <Label text="ВЛАДЕЛЕЦ" styleClass="field-label"/>
+                    <ComboBox fx:id="cbMatOwner" maxWidth="Infinity"/>
+                    <Label text="ТИП" styleClass="field-label"/>
+                    <ComboBox fx:id="cbMatType" maxWidth="Infinity"/>
+                    <Label text="ЦВЕТ" styleClass="field-label"/>
+                    <TextField fx:id="txtMatColor" promptText="Белый"/>
+                    <Label text="ОСТАТОК, Г" styleClass="field-label"/>
+                    <TextField fx:id="txtMatGrams" promptText="1000"/>
+                    <Button text="＋  Добавить" onAction="#handleMatAdd" styleClass="btn-primary" maxWidth="Infinity"/>
+                    <HBox spacing="8">
+                        <Button text="Сохранить" onAction="#handleMatUpdate" styleClass="btn-ghost" HBox.hgrow="ALWAYS" maxWidth="Infinity"/>
+                        <Button text="Удалить" onAction="#handleMatDelete" styleClass="btn-danger" HBox.hgrow="ALWAYS" maxWidth="Infinity"/>
+                    </HBox>
+                </VBox>
+                <VBox styleClass="card, table-card" HBox.hgrow="ALWAYS">
+                    <TableView fx:id="materialsTable" VBox.vgrow="ALWAYS">
+                        <columnResizePolicy><TableView fx:constant="CONSTRAINED_RESIZE_POLICY"/></columnResizePolicy>
+                        <columns>
+                            <TableColumn fx:id="colMatId" text="№" maxWidth="60" minWidth="45"/>
+                            <TableColumn fx:id="colMatOwnerName" text="ВЛАДЕЛЕЦ"/>
+                            <TableColumn fx:id="colMatType" text="ТИП"/>
+                            <TableColumn fx:id="colMatColor" text="ЦВЕТ"/>
+                            <TableColumn fx:id="colMatGrams" text="ОСТАТОК"/>
+                        </columns>
+                        <placeholder><Label text="Катушек нет"/></placeholder>
+                    </TableView>
+                </VBox>
+            </HBox>
+        </VBox>
+
+        <!-- ═══ ЗАДАНИЯ ═══ -->
+        <VBox fx:id="pageJobs" styleClass="page" visible="false">
+            <HBox styleClass="page-header">
+                <VBox HBox.hgrow="ALWAYS">
+                    <Label text="Задания печати" styleClass="page-title"/>
+                    <Label text="Все задания пользователей" styleClass="page-subtitle"/>
+                </VBox>
+                <ComboBox fx:id="cbJobStatus" prefWidth="180" promptText="Новый статус"/>
+                <Button text="Изменить статус" onAction="#handleJobUpdate" styleClass="btn-ghost"/>
+                <Button text="Удалить" onAction="#handleJobDelete" styleClass="btn-danger"/>
+            </HBox>
+            <TextField fx:id="txtJobSearch" promptText="🔍  Поиск по пользователю, модели или принтеру…" styleClass="search-field"/>
+            <VBox styleClass="card, table-card" VBox.vgrow="ALWAYS">
+                <TableView fx:id="jobsTable" VBox.vgrow="ALWAYS">
+                    <columnResizePolicy><TableView fx:constant="CONSTRAINED_RESIZE_POLICY"/></columnResizePolicy>
+                    <columns>
+                        <TableColumn fx:id="colJobId" text="№" maxWidth="60" minWidth="45"/>
+                        <TableColumn fx:id="colJobUserName" text="ПОЛЬЗОВАТЕЛЬ"/>
+                        <TableColumn fx:id="colJobModelName" text="МОДЕЛЬ"/>
+                        <TableColumn fx:id="colJobPrinterName" text="ПРИНТЕР"/>
+                        <TableColumn fx:id="colJobMatInfo" text="МАТЕРИАЛ"/>
+                        <TableColumn fx:id="colJobProgress" text="ПРОГРЕСС" minWidth="140"/>
+                        <TableColumn fx:id="colJobStatus" text="СТАТУС"/>
+                        <TableColumn fx:id="colJobStart" text="НАЧАЛО"/>
+                        <TableColumn fx:id="colJobEnd" text="ОКОНЧАНИЕ"/>
+                    </columns>
+                    <placeholder><Label text="Заданий пока нет"/></placeholder>
+                </TableView>
+            </VBox>
+        </VBox>
+
+        <!-- ═══ СПРАВОЧНИКИ ═══ -->
+        <VBox fx:id="pageDictionaries" styleClass="page" visible="false">
+            <VBox>
+                <Label text="Справочники" styleClass="page-title"/>
+                <Label text="Модели принтеров и категории 3D-моделей" styleClass="page-subtitle"/>
+            </VBox>
+            <HBox spacing="18" VBox.vgrow="ALWAYS">
+                <VBox spacing="12" HBox.hgrow="ALWAYS">
+                    <VBox styleClass="card">
+                        <Label text="Модель принтера" styleClass="section-title"/>
+                        <HBox spacing="10">
+                            <TextField fx:id="txtSpecBrand" promptText="Бренд" HBox.hgrow="ALWAYS"/>
+                            <TextField fx:id="txtSpecModel" promptText="Модель" HBox.hgrow="ALWAYS"/>
+                            <TextField fx:id="txtSpecSpeed" promptText="мм/с" prefWidth="80"/>
+                        </HBox>
+                        <HBox spacing="8">
+                            <Button text="＋ Добавить" onAction="#handleSpecAdd" styleClass="btn-primary"/>
+                            <Button text="Сохранить" onAction="#handleSpecUpdate" styleClass="btn-ghost"/>
+                            <Button text="Удалить" onAction="#handleSpecDelete" styleClass="btn-danger"/>
+                        </HBox>
+                    </VBox>
+                    <VBox styleClass="card, table-card" VBox.vgrow="ALWAYS">
+                        <TableView fx:id="specsTable" VBox.vgrow="ALWAYS">
+                            <columnResizePolicy><TableView fx:constant="CONSTRAINED_RESIZE_POLICY"/></columnResizePolicy>
+                            <columns>
+                                <TableColumn fx:id="colSpecId" text="№" maxWidth="60" minWidth="45"/>
+                                <TableColumn fx:id="colSpecBrand" text="БРЕНД"/>
+                                <TableColumn fx:id="colSpecModel" text="МОДЕЛЬ"/>
+                                <TableColumn fx:id="colSpecSpeed" text="СКОРОСТЬ, ММ/С"/>
+                            </columns>
+                        </TableView>
+                    </VBox>
+                </VBox>
+                <VBox spacing="12" prefWidth="360" minWidth="320">
+                    <VBox styleClass="card">
+                        <Label text="Категория" styleClass="section-title"/>
+                        <TextField fx:id="txtCatName" promptText="Название категории"/>
+                        <HBox spacing="8">
+                            <Button text="＋ Добавить" onAction="#handleCatAdd" styleClass="btn-primary"/>
+                            <Button text="Сохранить" onAction="#handleCatUpdate" styleClass="btn-ghost"/>
+                            <Button text="Удалить" onAction="#handleCatDelete" styleClass="btn-danger"/>
+                        </HBox>
+                    </VBox>
+                    <VBox styleClass="card, table-card" VBox.vgrow="ALWAYS">
+                        <TableView fx:id="categoriesTable" VBox.vgrow="ALWAYS">
+                            <columnResizePolicy><TableView fx:constant="CONSTRAINED_RESIZE_POLICY"/></columnResizePolicy>
+                            <columns>
+                                <TableColumn fx:id="colCatId" text="№" maxWidth="60" minWidth="45"/>
+                                <TableColumn fx:id="colCatName" text="КАТЕГОРИЯ"/>
+                            </columns>
+                        </TableView>
+                    </VBox>
+                </VBox>
+            </HBox>
+        </VBox>
+
+        <!-- ═══ БЕЗОПАСНОСТЬ ═══ -->
+        <VBox fx:id="pageSecurity" styleClass="page" visible="false">
+            <HBox styleClass="page-header">
+                <VBox HBox.hgrow="ALWAYS">
+                    <Label text="Безопасность" styleClass="page-title"/>
+                    <Label text="Журнал аудита: блокировки, разблокировки, смена статусов оборудования" styleClass="page-subtitle"/>
+                </VBox>
+                <Button text="⟳  Обновить" onAction="#handleRefreshAudit" styleClass="btn-ghost"/>
+            </HBox>
+            <Label text="Политика: 5 неудачных попыток входа за 15 минут — блокировка на 15 минут; 20 за сутки — блокировка до решения администратора."
+                   wrapText="true" styleClass="banner, banner-info" maxWidth="Infinity"/>
+            <VBox styleClass="card, table-card" VBox.vgrow="ALWAYS">
+                <TableView fx:id="auditTable" VBox.vgrow="ALWAYS">
+                    <columnResizePolicy><TableView fx:constant="CONSTRAINED_RESIZE_POLICY"/></columnResizePolicy>
+                    <columns>
+                        <TableColumn fx:id="colAuditId" text="№" maxWidth="60" minWidth="45"/>
+                        <TableColumn fx:id="colAuditTime" text="ВРЕМЯ" maxWidth="190" minWidth="150"/>
+                        <TableColumn fx:id="colAuditTable" text="ТАБЛИЦА" maxWidth="140"/>
+                        <TableColumn fx:id="colAuditAction" text="ДЕЙСТВИЕ" maxWidth="130"/>
+                        <TableColumn fx:id="colAuditUser" text="КТО" maxWidth="140"/>
+                        <TableColumn fx:id="colAuditDetails" text="ПОДРОБНОСТИ"/>
+                    </columns>
+                    <placeholder><Label text="Журнал пуст"/></placeholder>
+                </TableView>
+            </VBox>
+        </VBox>
+    </StackPane>
+</HBox>

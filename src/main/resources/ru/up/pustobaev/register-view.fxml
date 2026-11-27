@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<VBox styleClass="auth-root" xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="ru.up.pustobaev.controller.RegisterController" stylesheets="@app.css">
+
+    <HBox styleClass="brand" alignment="CENTER">
+        <StackPane styleClass="brand-logo"><Label text="3D"/></StackPane>
+        <Label text="3D Print Service" styleClass="auth-brand"/>
+    </HBox>
+
+    <VBox styleClass="auth-card">
+        <Label text="Создание аккаунта" styleClass="auth-title"/>
+        <Label text="Заполните данные — код подтверждения придёт на почту" styleClass="auth-sub" wrapText="true"/>
+
+        <Label text="ФИО" styleClass="field-label"/>
+        <TextField fx:id="txtFio" promptText="Иванов Иван Иванович"/>
+
+        <Label text="EMAIL" styleClass="field-label"/>
+        <HBox spacing="8">
+            <TextField fx:id="txtEmail" promptText="user@mail.ru" HBox.hgrow="ALWAYS"/>
+            <Button fx:id="btnSendCode" text="Код" onAction="#handleSendCode" styleClass="btn-ghost"/>
+        </HBox>
+
+        <Label text="КОД ПОДТВЕРЖДЕНИЯ" styleClass="field-label"/>
+        <TextField fx:id="txtCode" promptText="6 цифр из письма" disable="true"/>
+
+        <Label text="ТЕЛЕФОН" styleClass="field-label"/>
+        <TextField fx:id="txtPhone" promptText="+7 999 000 00 00"/>
+
+        <Label text="ПАРОЛЬ" styleClass="field-label"/>
+        <PasswordField fx:id="txtPassword" promptText="Не менее 6 символов, буквы и цифры"/>
+
+        <Label text="ПОДТВЕРДИТЕ ПАРОЛЬ" styleClass="field-label"/>
+        <PasswordField fx:id="txtPasswordConfirm" promptText="Повторите пароль"/>
+
+        <Label fx:id="lblError" styleClass="error-text" maxWidth="Infinity"/>
+        <Label fx:id="lblSuccess" styleClass="success-text" maxWidth="Infinity"/>
+
+        <Button fx:id="btnRegister" text="Зарегистрироваться" onAction="#handleRegister"
+                styleClass="btn-primary" maxWidth="Infinity"/>
+        <HBox alignment="CENTER" spacing="2">
+            <Label text="Уже есть аккаунт?" styleClass="muted"/>
+            <Button text="Войти" onAction="#openLoginWindow" styleClass="btn-link"/>
+        </HBox>
+    </VBox>
+    <Label text="Письмо может попасть в папку «Спам»" styleClass="auth-foot"/>
+</VBox>
